@@ -256,7 +256,7 @@ function renderApp() {
     if (titulo) titulo.textContent = syncConfig.token ? 'Carregando…' : 'Sem dados';
     if (!syncConfig.token && !window._avisoSemToken) {
       window._avisoSemToken = true;
-      mostrarToast('Coloque o token do GitHub em Configurações para carregar seus dados.', true);
+      mostrarToast('Coloque o token do GitHub em Configurações para carregar seus dados.', false);
     }
     return;
   }
@@ -3422,7 +3422,7 @@ function salvarMudancas(motivo = 'Atualização') {
       syncPushGitHub(motivo);
     }, 1200);
   } else if (!window.location.hostname.includes('localhost') && !window.location.hostname.includes('192.168.')) {
-    mostrarToast('Salvo só neste aparelho. Configure o token nas configurações para sincronizar.', true);
+    mostrarToast('Salvo só neste aparelho. Configure o token nas configurações para sincronizar.', false);
   }
 }
 
@@ -3607,7 +3607,7 @@ async function syncPullGitHub(manual = false) {
     console.warn('Não foi possível puxar do GitHub:', err);
     if (indicator) indicator.className = 'sync-indicator offline';
     if (label) label.textContent = 'Offline';
-    if (manual) mostrarToast('Não foi possível conectar ao GitHub.', true);
+    if (manual) mostrarToast('Não foi possível conectar ao GitHub.', false);
   }
 }
 
