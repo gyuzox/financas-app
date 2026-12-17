@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Finanças</title>
+
+  <!-- PWA & Apple Web App Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Finanças">
+  <meta name="theme-color" content="#101114">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png?v=5">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
+  <link rel="shortcut icon" href="favicon.ico?v=5">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css?v=5.2">
+  <script>try { if (localStorage.getItem('maya_financas_theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}</script>
+</head>
+<body>
+  <div id="app">
+    <!-- Faixa de proteção da Dynamic Island (só no PWA do iPhone) -->
+    <div class="ios-status-bar"></div>
+
+    <!-- Barra superior -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="app-brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title">Finanças</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-sync-status" class="sync-pill" title="Status de sincronização">
+          <span class="sync-indicator"></span>
+          <span class="sync-label">Sincronizado</span>
+        </button>
+
+        <button id="btn-toggle-user" class="btn-user-badge" title="Alternar usuário deste aparelho">
+          <span class="user-badge-dot"></span>
+          <span id="header-user-name">Guilherme</span>
+        </button>
+
+        <button id="btn-novo-lancamento" class="btn-primary btn-novo" title="Novo lançamento (N)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Novo lançamento
+        </button>
+
+        <span class="header-sep" aria-hidden="true"></span>
+
+        <button id="btn-undo" class="icon-btn" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+        </button>
+
+        <button id="btn-reload-pwa" class="icon-btn btn-reload-badge" title="Sincronizar e recarregar (F5)" aria-label="Recarregar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        </button>
+
+        <button id="btn-toggle-theme" class="icon-btn" title="Alternar tema claro / escuro" aria-label="Alternar tema"></button>
+
+        <button id="btn-open-settings" class="icon-btn" title="Configurações e sincronização" aria-label="Configurações">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.820 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace-layout">
+      <main class="main-content">
+
+        <!-- Resumo do mês -->
+        <section class="hero-card">
+          <div class="hero-top">
+            <div class="hero-title-row">
+              <button id="btn-month-prev" class="hero-month-arrow" title="Mês anterior" aria-label="Mês anterior">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button id="btn-month-picker-trigger" class="hero-month-heading-btn" title="Escolher mês">
+                <h2 id="current-month-title" class="hero-month">Carregando…</h2>
+                <svg class="hero-month-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                <span id="txt-nav-month-label" hidden></span>
+              </button>
+              <button id="btn-month-next" class="hero-month-arrow" title="Próximo mês" aria-label="Próximo mês">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+
+              <button type="button" id="box-fechamento-date" class="hero-fechamento-badge" title="Editar data de fechamento">
+                Fecha em <strong id="txt-fechamento-data">06/12</strong>
+              </button>
+            </div>
+
+            <div class="hero-month-quick-actions">
+              <button id="btn-month-today" class="btn-ghost" title="Ir para o mês atual">Hoje</button>
+              <button id="btn-add-month" class="btn-ghost" title="Adicionar próximo mês">Novo mês</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi kpi-main saldo-conta-box clickable" id="box-saldo-conta" role="button" tabindex="0" title="Ajustar para o saldo real do banco">
+              <span class="kpi-label">Saldo em conta
+                <svg class="kpi-edit" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+              </span>
+              <div class="hero-main-value">
+                <span class="currency">R$</span>
+                <span id="hero-saldo-conta" class="value">0,00</span>
+              </div>
+              <span class="kpi-hint" id="hero-hint-conta">Só o que já foi marcado como pago ou recebido</span>
+            </div>
+
+            <div class="kpi kpi-main resultado-previsto-box">
+              <span class="kpi-label">Resultado previsto</span>
+              <div class="hero-main-value">
+                <span class="currency">R$</span>
+                <span id="hero-saldo-final" class="value">0,00</span>
+              </div>
+              <span class="kpi-hint" id="hero-hint-previsto">Sobra no fechamento, com tudo lançado</span>
+            </div>
+
+            <div class="kpi-side">
+              <button type="button" class="stat-box clickable" id="box-saldo-anterior" title="Ajustar saldo anterior">
+                <span class="stat-label">Saldo anterior</span>
+                <span id="hero-saldo-anterior" class="stat-num">R$ 0,00</span>
+              </button>
+              <button type="button" class="stat-box clickable" id="box-hero-receitas" onclick="navegarSetorMobile('creditos')" title="Ver entradas">
+                <span class="stat-label">Entradas</span>
+                <span id="hero-receitas-total" class="stat-num verde">+R$ 0,00</span>
+              </button>
+              <button type="button" class="stat-box clickable" id="box-hero-despesas" onclick="navegarSetorMobile('debitos')" title="Ver saídas">
+                <span class="stat-label">Saídas</span>
+                <span id="hero-despesas-total" class="stat-num vermelho">-R$ 0,00</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-budget-progress" id="hero-budget-progress-container">
+            <div class="hero-budget-progress-labels">
+              <span>Renda comprometida</span>
+              <span id="hero-budget-pct-text">0%</span>
+            </div>
+            <div class="hero-budget-track">
+              <div class="hero-budget-bar seguro" id="hero-budget-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Resumo mobile: atalhos para cada setor -->
+        <div id="mobile-hub" class="mobile-hub">
+          <div class="mobile-hub-buttons">
+            <button type="button" class="mobile-hub-btn" onclick="navegarSetorMobile('creditos')">
+              <div class="mobile-hub-info">
+                <span class="mobile-hub-title">Entradas</span>
+                <span class="mobile-hub-meta" id="hub-creditos-meta">0 lançamentos</span>
+              </div>
+              <div class="mobile-hub-btn-right">
+                <span class="mobile-hub-val verde" id="hub-creditos-val">+R$ 0,00</span>
+                <span class="mobile-hub-chevron" aria-hidden="true"></span>
+              </div>
+            </button>
+            <button type="button" class="mobile-hub-btn" onclick="navegarSetorMobile('debitos')">
+              <div class="mobile-hub-info">
+                <span class="mobile-hub-title">Saídas</span>
+                <span class="mobile-hub-meta" id="hub-debitos-meta">0 lançamentos</span>
+              </div>
+              <div class="mobile-hub-btn-right">
+                <span class="mobile-hub-val" id="hub-debitos-val">-R$ 0,00</span>
+                <span class="mobile-hub-chevron" aria-hidden="true"></span>
+              </div>
+            </button>
+            <button type="button" class="mobile-hub-btn" onclick="navegarSetorMobile('cartoes')">
+              <div class="mobile-hub-info">
+                <span class="mobile-hub-title">Cartões</span>
+                <span class="mobile-hub-meta" id="hub-cartoes-meta">0 faturas</span>
+              </div>
+              <div class="mobile-hub-btn-right">
+                <span class="mobile-hub-val" id="hub-cartoes-val">R$ 0,00</span>
+                <span class="mobile-hub-chevron" aria-hidden="true"></span>
+              </div>
+            </button>
+            <button type="button" class="mobile-hub-btn" onclick="navegarSetorMobile('cronograma')">
+              <div class="mobile-hub-info">
+                <span class="mobile-hub-title">Agenda do mês</span>
+                <span class="mobile-hub-meta" id="hub-cronograma-meta">0 lançamentos com data</span>
+              </div>
+              <div class="mobile-hub-btn-right">
+                <span class="mobile-hub-val muted" id="hub-cronograma-val">Fluxo diário</span>
+                <span class="mobile-hub-chevron" aria-hidden="true"></span>
+              </div>
+            </button>
+            <button type="button" class="mobile-hub-btn" onclick="navegarSetorMobile('planilha')">
+              <div class="mobile-hub-info">
+                <span class="mobile-hub-title">Planilha</span>
+                <span class="mobile-hub-meta">Todos os meses lado a lado</span>
+              </div>
+              <div class="mobile-hub-btn-right">
+                <span class="mobile-hub-chevron" aria-hidden="true"></span>
+              </div>
+            </button>
+          </div>
+
+          <div class="mobile-hub-projecao">
+            <div class="mobile-hub-projecao-header">Projeção dos próximos meses</div>
+            <div id="mobile-timeline-strip" class="mobile-timeline-strip"></div>
+          </div>
+        </div>
+
+        <!-- Alternador de visão (desktop) -->
+        <div class="desktop-view-tabs" id="desktop-view-tabs" role="tablist">
+          <button type="button" class="desktop-tab-btn active" id="tab-btn-colunas" onclick="alternarModoVisualizacao('colunas')">Lançamentos</button>
+          <button type="button" class="desktop-tab-btn" id="tab-btn-cronograma" onclick="alternarModoVisualizacao('cronograma')">Agenda do mês</button>
+          <button type="button" class="desktop-tab-btn" id="tab-btn-planilha" onclick="alternarModoVisualizacao('planilha')">Planilha</button>
+
+        <!-- Filtros das listas -->
+        <div class="lista-toolbar" id="lista-toolbar">
+          <label class="busca-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" id="input-busca" placeholder="Buscar lançamento" autocomplete="off" aria-label="Buscar lançamento">
+          </label>
+          <label class="check-row toggle-pagos">
+            <input type="checkbox" id="chk-ocultar-pagos" class="switch">
+            <span>Ocultar pagos</span>
+          </label>
+        </div>
+        </div>
+
+        <div class="details-grid" id="main-details-grid">
+
+          <!-- ENTRADAS -->
+          <section class="section-card" id="quadrante-creditos">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <span class="dot-indicator verde"></span>
+                <div class="section-title-text"><h3>Entradas</h3><span class="section-sub" id="sub-receitas"></span></div>
+              </div>
+              <div class="header-actions">
+                <button id="btn-chart-receitas" class="btn-chart-icon" title="Distribuição" aria-label="Ver distribuição">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                </button>
+                <button id="btn-add-receita" class="btn-action-primary" title="Adicionar entrada" aria-label="Adicionar entrada">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+              </div>
+            </div>
+            <div id="receitas-list" class="items-list"></div>
+          </section>
+
+          <!-- SAÍDAS -->
+          <section class="section-card" id="quadrante-debitos">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <span class="dot-indicator vermelho"></span>
+                <div class="section-title-text"><h3>Saídas</h3><span class="section-sub" id="sub-debitos"></span></div>
+              </div>
+              <div class="header-actions">
+                <button id="btn-chart-debitos" class="btn-chart-icon" title="Distribuição" aria-label="Ver distribuição">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                </button>
+                <button id="btn-add-debito" class="btn-action-primary" title="Lançar saída" aria-label="Lançar saída">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+              </div>
+            </div>
+            <div id="custos-fixos-list" class="items-list"></div>
+          </section>
+
+          <!-- CARTÕES -->
+          <section class="section-card" id="quadrante-cartoes">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <span class="dot-indicator roxo"></span>
+                <div class="section-title-text"><h3>Cartões</h3><span class="section-sub" id="sub-cartoes"></span></div>
+              </div>
+              <div class="header-actions">
+                <button id="btn-chart-cartoes" class="btn-chart-icon" title="Distribuição" aria-label="Ver distribuição">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                </button>
+                <button id="btn-add-cartao" class="btn-action-primary" title="Adicionar cartão" aria-label="Adicionar cartão">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+              </div>
+            </div>
+
+            <!-- Faturas reais vs estimativa mínima do fechamento -->
+            <div class="cc-estimativa-bar" id="cc-estimativa-bar">
+              <div class="cc-comp-wrapper">
+                <div class="cc-comp-side cc-comp-real" id="cc-comp-real-box" title="Soma das faturas do mês">
+                  <span class="cc-comp-title">Faturas do mês</span>
+                  <span class="cc-comp-val" id="cc-comp-real-val">R$ 0,00</span>
+                </div>
+                <div class="cc-comp-side cc-comp-piso" id="cc-comp-piso-box">
+                  <label class="cc-switch-label" title="Usar um valor mínimo de cartão no fechamento">
+                    <input type="checkbox" id="check-estimativa-cartao" class="switch">
+                    <span class="cc-switch-text">Estimativa mínima</span>
+                  </label>
+                  <div class="cc-estimativa-input-wrap">
+                    <span class="currency">R$</span>
+                    <input type="number" id="input-estimativa-cartao-val" step="50" min="0" placeholder="2000">
+                  </div>
+                </div>
+              </div>
+              <div class="cc-comp-meter-wrap" id="cc-comp-meter-wrap">
+                <div class="cc-comp-meter-track">
+                  <div class="cc-comp-meter-bar" id="cc-comp-meter-bar" style="width: 0%;"></div>
+                </div>
+                <div class="cc-comp-meter-labels">
+                  <span id="cc-comp-meter-pct"></span>
+                  <span id="cc-comp-meter-status"></span>
+                </div>
+              </div>
+              <div id="cc-estimativa-alert" class="cc-estimativa-alert hidden"></div>
+            </div>
+
+            <div id="cartoes-list" class="cards-grid"></div>
+          </section>
+
+          <!-- AGENDA DO MÊS -->
+          <section class="section-card" id="quadrante-cronograma" style="display: none;">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <span class="dot-indicator azul"></span>
+                <h3 id="cronograma-titulo">Agenda do mês</h3>
+              </div>
+              <div class="header-actions">
+                <div class="cronograma-filtros-wrap segmented">
+                  <button type="button" class="crono-filtro-btn active" data-filtro="todos" onclick="filtrarCronograma('todos')">Todos</button>
+                  <button type="button" class="crono-filtro-btn" data-filtro="pendentes" onclick="filtrarCronograma('pendentes')">Pendentes</button>
+                  <button type="button" class="crono-filtro-btn" data-filtro="pagos" onclick="filtrarCronograma('pagos')">Pagos</button>
+                </div>
+              </div>
+            </div>
+            <div id="cronograma-banner" class="cronograma-banner"></div>
+            <div id="cronograma-timeline-flow" class="cronograma-timeline-flow"></div>
+            <div id="cronograma-sem-data" class="cronograma-sem-data-box hidden"></div>
+          </section>
+        </div>
+
+        <!-- PLANILHA: todos os meses lado a lado -->
+        <section class="section-card planilha-card" id="quadrante-planilha" style="display: none;">
+          <div id="planilha-root"></div>
+        </section>
+      </main>
+
+      <!-- Projeção dos meses seguintes -->
+      <aside class="timeline-vertical-sidebar" id="timeline-sidebar">
+        <div class="timeline-v-header">
+          <span class="timeline-v-title">Projeção</span>
+          <span class="timeline-v-sub">resultado previsto por mês</span>
+        </div>
+        <div id="timeline-v-list" class="timeline-v-list"></div>
+      </aside>
+    </div>
+
+    <!-- Botão flutuante de novo lançamento (mobile) -->
+    <button type="button" class="fab-novo" id="fab-novo-lancamento" aria-label="Novo lançamento">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </button>
+
+    <!-- Navegação inferior (mobile) -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Seções">
+      <button type="button" class="bottom-nav-btn" data-setor="resumo" onclick="navegarSetorMobile('resumo')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v11h14V9"></path></svg>
+        <span>Resumo</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-setor="creditos" onclick="navegarSetorMobile('creditos')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+        <span>Entradas</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-setor="debitos" onclick="navegarSetorMobile('debitos')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+        <span>Saídas</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-setor="cartoes" onclick="navegarSetorMobile('cartoes')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+        <span>Cartões</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-setor="cronograma" onclick="navegarSetorMobile('cronograma')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span>Agenda</span>
+      </button>
+    </nav>
+
+    <!-- MODAL: CONFIGURAÇÕES -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Configurações</h3>
+          <button class="modal-close" id="btn-close-settings" aria-label="Fechar">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="cfg-active-user">Usuário deste aparelho</label>
+            <select id="cfg-active-user">
+              <option value="Guilherme">Guilherme</option>
+              <option value="Maria">Maria</option>
+            </select>
+            <small class="helper-text">Quem aparece como autor dos lançamentos e dos envios feitos daqui.</small>
+          </div>
+
+          <h4 class="form-section-title">Sincronização com o GitHub</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cfg-repo">Repositório</label>
+              <input type="text" id="cfg-repo" placeholder="gyuzox/financas" value="gyuzox/financas">
+            </div>
+            <div class="form-group form-group-narrow">
+              <label for="cfg-branch">Branch</label>
+              <input type="text" id="cfg-branch" placeholder="main" value="main">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cfg-token">Token de acesso (PAT)</label>
+            <input type="password" id="cfg-token" placeholder="ghp_..." autocomplete="off">
+            <small class="helper-text">Precisa da permissão <code>repo</code> para puxar e enviar os dados.</small>
+          </div>
+          <div class="sync-actions-box">
+            <button id="btn-force-pull" class="btn-secondary">Puxar do GitHub</button>
+            <button id="btn-force-push" class="btn-secondary">Enviar para o GitHub</button>
+          </div>
+
+          <h4 class="form-section-title">Backup</h4>
+          <div class="backup-box">
+            <div class="btn-group">
+              <button id="btn-export-json" class="btn-secondary">Exportar JSON</button>
+              <button id="btn-import-json" class="btn-secondary">Importar JSON</button>
+              <input type="file" id="file-import" accept=".json" hidden>
+            </div>
+            <button id="btn-restore-original" class="btn-danger btn-block">Restaurar dados originais da planilha</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-save-settings" class="btn-primary">Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: NOVO / EDITAR ITEM -->
+    <div id="modal-item" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="modal-item-title">Novo lançamento</h3>
+          <button class="modal-close" id="btn-close-item" aria-label="Fechar">&times;</button>
+        </div>
+
+        <form id="form-item" class="modal-body">
+          <input type="hidden" id="item-type">
+          <input type="hidden" id="item-index">
+
+          <div class="segmented tipo-switch hidden" id="group-tipo-novo" role="tablist" aria-label="Tipo de lançamento">
+            <button type="button" data-tipo="saida">Saída</button>
+            <button type="button" data-tipo="receita">Entrada</button>
+            <button type="button" data-tipo="cartao">Cartão</button>
+          </div>
+
+          <div class="form-group hidden" id="group-subtipo-debito">
+            <label>Recorrência</label>
+            <div class="segmented subtipo-switch" id="subtipo-switch">
+              <button type="button" data-subtipo="saida">Única</button>
+              <button type="button" data-subtipo="custo-fixo">Fixa</button>
+              <button type="button" data-subtipo="parcelamento">Parcelada</button>
+              <button type="button" data-subtipo="assinatura">Assinatura</button>
+            </div>
+            <small class="helper-text" id="subtipo-ajuda"></small>
+            <select id="select-subtipo-debito" hidden>
+              <option value="custo-fixo">Custo fixo — repete nos meses seguintes</option>
+              <option value="assinatura">Assinatura — serviço recorrente</option>
+              <option value="parcelamento">Parcelamento — avança a parcela a cada mês</option>
+              <option value="saida" selected>Saída única — só neste mês</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label id="lbl-item-name" for="input-item-name">Descrição</label>
+            <input type="text" id="input-item-name" required placeholder="Ex.: Aluguel, Salário">
+          </div>
+
+          <div class="form-group">
+            <label for="input-item-value">Valor (R$)</label>
+            <input type="number" step="0.01" id="input-item-value" required placeholder="0,00">
+          </div>
+
+          <div id="group-parcelamento" class="form-row hidden">
+            <div class="form-group">
+              <label for="input-parcela-atual">Parcela atual</label>
+              <input type="number" id="input-parcela-atual" value="1" min="1">
+            </div>
+            <div class="form-group">
+              <label for="input-parcela-total">Total de parcelas</label>
+              <input type="number" id="input-parcela-total" value="12" min="1">
+            </div>
+          </div>
+
+          <div id="group-forma-pagamento" class="form-group hidden">
+            <label for="select-forma-pagamento">Forma de pagamento</label>
+            <select id="select-forma-pagamento">
+              <option value="">Débito em conta / boleto</option>
+            </select>
+            <input type="text" id="input-novo-cartao-nome" class="hidden" placeholder="Nome do novo cartão (ex.: Nubank)">
+            <small id="helper-cartao-vinculado" class="helper-text" style="display: none;">
+              Entra dentro da fatura do cartão escolhido, sem contar duas vezes.
+            </small>
+          </div>
+
+          <div id="group-cartao-limite" class="form-group hidden">
+            <label for="input-cartao-limite">Limite total do cartão (R$)</label>
+            <input type="number" step="0.01" id="input-cartao-limite" placeholder="Ex.: 2000,00">
+          </div>
+
+          <div id="group-item-vencimento" class="form-group">
+            <label for="input-item-vencimento-dia">Vencimento</label>
+            <div class="vencimento-input-wrap">
+              <div class="vencimento-dia-box">
+                <span class="vencimento-label-aux">Dia</span>
+                <input type="number" id="input-item-vencimento-dia" min="1" max="31" placeholder="10">
+              </div>
+              <div class="vencimento-data-box">
+                <input type="date" id="input-item-vencimento-data" title="Escolher no calendário">
+              </div>
+            </div>
+            <small class="helper-text">Define em que dia o lançamento aparece na agenda.</small>
+          </div>
+
+          <div id="group-item-responsavel" class="form-group">
+            <label>Responsável</label>
+            <div class="user-select-pills segmented" id="user-select-pills">
+              <button type="button" class="user-pill active" data-user="Guilherme">Guilherme</button>
+              <button type="button" class="user-pill" data-user="Maria">Maria</button>
+              <button type="button" class="user-pill" data-user="Ambos">Casa</button>
+            </div>
+            <input type="hidden" id="input-item-responsavel" value="Guilherme">
+          </div>
+
+          <div id="group-item-obs" class="form-group">
+            <label for="input-item-obs">Observação <span class="label-optional">opcional</span></label>
+            <input type="text" id="input-item-obs" placeholder="Ex.: Pix, 5º dia útil">
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="btn-delete-item" class="btn-danger hidden">Excluir</button>
+            <button type="submit" class="btn-primary">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: REPLICAR PARA MESES FUTUROS -->
+    <div id="modal-confirm-futuros" class="modal-backdrop modal-stacked hidden">
+      <div class="modal-box modal-box-sm">
+        <div class="modal-header">
+          <h3 id="modal-confirm-futuros-title">Replicar alteração?</h3>
+          <button class="modal-close" id="btn-close-confirm-futuros" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p id="modal-confirm-futuros-msg" class="modal-text">
+            Aplicar só neste mês ou em todos os meses seguintes?
+          </p>
+          <div class="modal-choice-list">
+            <button type="button" id="btn-confirm-todos-futuros" class="btn-primary">Aplicar em todos os meses seguintes</button>
+            <button type="button" id="btn-confirm-apenas-este" class="btn-secondary">Só neste mês</button>
+            <button type="button" id="btn-cancel-confirm-futuros" class="btn-ghost">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: NOVO MÊS -->
+    <div id="modal-month" class="modal-backdrop hidden">
+      <div class="modal-box modal-box-sm">
+        <div class="modal-header">
+          <h3>Novo mês</h3>
+          <button class="modal-close" id="btn-close-month" aria-label="Fechar">&times;</button>
+        </div>
+        <form id="form-month" class="modal-body">
+          <div class="form-group">
+            <label for="input-month-name">Nome do mês</label>
+            <input type="text" id="input-month-name" placeholder="Ex.: Ago 27" required>
+            <small class="helper-text">Copia os custos fixos e avança as parcelas a partir do mês anterior.</small>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn-primary">Criar mês</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: SALDO EM CONTA -->
+    <div id="modal-saldo-conta" class="modal-backdrop hidden">
+      <div class="modal-box modal-box-sm">
+        <div class="modal-header">
+          <h3 id="modal-saldo-conta-title">Saldo em conta</h3>
+          <button class="modal-close" id="btn-close-saldo-conta" aria-label="Fechar">&times;</button>
+        </div>
+        <form id="form-saldo-conta" class="modal-body">
+          <div class="form-group">
+            <label for="input-saldo-conta-val">Saldo real no banco agora (R$)</label>
+            <input type="number" step="0.01" inputmode="decimal" id="input-saldo-conta-val" required>
+            <small class="helper-text">Use quando fez um Pix ou gasto sem lançar. A diferença vira um ajuste do mês e já entra no resultado previsto e nos meses seguintes.</small>
+          </div>
+          <div class="saldo-conta-resumo">
+            <div><span>Calculado pelos lançamentos</span><strong id="txt-saldo-conta-calculado">R$ 0,00</strong></div>
+            <div id="row-saldo-conta-ajuste" class="hidden"><span>Ajuste atual</span><strong id="txt-saldo-conta-ajuste">R$ 0,00</strong></div>
+          </div>
+          <div class="modal-footer modal-footer-split">
+            <button type="button" id="btn-remover-ajuste-saldo" class="btn-ghost hidden">Remover ajuste</button>
+            <button type="submit" class="btn-primary">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: SALDO ANTERIOR -->
+    <div id="modal-saldo-anterior" class="modal-backdrop hidden">
+      <div class="modal-box modal-box-sm">
+        <div class="modal-header">
+          <h3 id="modal-saldo-title">Saldo anterior</h3>
+          <button class="modal-close" id="btn-close-saldo" aria-label="Fechar">&times;</button>
+        </div>
+        <form id="form-saldo-anterior" class="modal-body">
+          <div class="form-group">
+            <label for="input-saldo-anterior-val">Saldo no início do mês (R$)</label>
+            <input type="number" step="0.01" id="input-saldo-anterior-val" required>
+            <small class="helper-text">Saldo real da conta no começo do mês. Pode ser negativo.</small>
+          </div>
+          <div class="form-group">
+            <button type="button" id="btn-puxar-mes-anterior" class="btn-secondary btn-block">
+              Usar o resultado do mês anterior (<span id="txt-saldo-mes-anterior">R$ 0,00</span>)
+            </button>
+          </div>
+          <label class="check-row" for="chk-propagar-futuro">
+            <input type="checkbox" id="chk-propagar-futuro">
+            <span>Recalcular os meses seguintes em cascata</span>
+          </label>
+          <div class="modal-footer">
+            <button type="submit" class="btn-primary">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: DATA DE FECHAMENTO -->
+    <div id="modal-fechamento" class="modal-backdrop hidden">
+      <div class="modal-box modal-box-sm">
+        <div class="modal-header">
+          <h3>Data de fechamento</h3>
+          <button class="modal-close" id="btn-close-fechamento" aria-label="Fechar">&times;</button>
+        </div>
+        <form id="form-fechamento" class="modal-body">
+          <div class="form-group">
+            <label for="input-fechamento-val">Dia/mês</label>
+            <input type="text" id="input-fechamento-val" placeholder="Ex.: 06/12" required>
+            <small class="helper-text">Quando as contas deste mês vencem ou o salário do mês seguinte cai.</small>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn-primary">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: SELETOR DE MÊS -->
+    <div id="modal-month-picker" class="modal-backdrop hidden">
+      <div class="modal-box modal-month-grid-box">
+        <div class="modal-header">
+          <h3>Escolher mês</h3>
+          <button class="modal-close" id="btn-close-month-picker" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="modal-body month-grid-modal-body">
+          <div id="month-picker-years" class="month-picker-years-tabs segmented"></div>
+          <div id="month-picker-months-grid" class="month-picker-grid"></div>
+        </div>
+        <div class="modal-footer modal-footer-split">
+          <button type="button" class="btn-secondary" id="btn-month-picker-hoje">Mês atual</button>
+          <button type="button" class="btn-primary" id="btn-month-picker-novo-mes">Novo mês</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: DISTRIBUIÇÃO -->
+    <div id="modal-chart" class="modal-backdrop hidden">
+      <div class="modal-box modal-box-chart">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span id="modal-chart-dot" class="dot-indicator"></span>
+            <h3 id="modal-chart-title">Distribuição</h3>
+          </div>
+          <button class="modal-close" id="btn-close-chart" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-chart-body"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-chart-ok">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast hidden" role="status">
+      <span id="toast-text">Lançamento excluído</span>
+      <button id="toast-undo-btn">Desfazer</button>
+    </div>
+  </div>
+
+  <script src="app.js?v=5.2"></script>
+  <script src="planilha.js?v=5.2"></script>
+</body>
+</html>
