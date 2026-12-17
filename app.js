@@ -249,7 +249,17 @@ function renderApp() {
   recalcularCascata();
 
   const mesAtual = state.meses.find(m => m.id === state.mesAtivo) || state.meses[0];
-  if (!mesAtual) return;
+  if (!mesAtual) {
+    // Aparelho novo, sem dados: deixa claro o que falta em vez de mostrar um app "vazio e sincronizado"
+    updateSyncIndicator();
+    const titulo = document.getElementById('current-month-title');
+    if (titulo) titulo.textContent = syncConfig.token ? 'Carregando…' : 'Sem dados';
+    if (!syncConfig.token && !window._avisoSemToken) {
+      window._avisoSemToken = true;
+      mostrarToast('Coloque o token do GitHub em Configurações para carregar seus dados.', true);
+    }
+    return;
+  }
 
   renderMonthNav();
   renderHero(mesAtual);
@@ -3462,6 +3472,12 @@ async function syncPushGitHub(mensagem = 'Atualização pelo app', retryCount = 
 
   // Nunca sobe dados de simulação
   if (window.modoSimulacao) return;
+
+  // Trava de segurança: um aparelho sem dados nunca apaga o que está na nuvem
+  if (!state.meses || state.meses.length === 0) {
+    console.warn('Push cancelado: estado sem meses.');
+    return;
+  }
 
   try {
     if (indicator) indicator.className = 'sync-indicator saving';
