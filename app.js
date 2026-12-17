@@ -3607,7 +3607,17 @@ async function syncPullGitHub(manual = false) {
     console.warn('Não foi possível puxar do GitHub:', err);
     if (indicator) indicator.className = 'sync-indicator offline';
     if (label) label.textContent = 'Offline';
-    if (manual) mostrarToast('Não foi possível conectar ao GitHub.', false);
+    if (manual) {
+      // Mensagem que diz o que corrigir, não só que falhou
+      const status = String(err && err.message || '');
+      let motivo = 'Não foi possível conectar ao GitHub.';
+      if (status.includes('401')) motivo = 'GitHub recusou o token (401): token errado, incompleto ou vencido.';
+      else if (status.includes('403')) motivo = 'Token sem permissão (403): em Contents, marque "Read and write".';
+      else if (status.includes('404')) motivo = `Não achei ${syncConfig.repo}/dados.json (404): confira o repositório ${syncConfig.repo} no token e o branch "${syncConfig.branch}".`;
+      mostrarToast(motivo, false);
+      const toastEl = document.getElementById('toast');
+      if (toastEl) { clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toastEl.classList.add('hidden'), 7000); }
+    }
   }
 }
 
